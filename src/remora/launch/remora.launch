@@ -1,0 +1,3 @@
+<launch>
+    <node pkg="remora" name="controller" type="control_loop"/>
+</launch>

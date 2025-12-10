@@ -1,0 +1,51 @@
+#!/usr/bin/env python
+
+"""
+"monitor" doesn't do anything useful at the moment except test MAVROS
+messages. In the future it will probably be used to monitor the health of the
+system (battery level, weather conditions maybe?). From there it can broadcast
+important messages if there's something wrong. 
+"""
+
+import rospy
+from mavros_msgs.msg import Waypoint
+from sensor_msgs.msg import BatteryState, NavSatFix
+from std_msgs.msg import Float64
+
+
+class Monitor:
+    def __init__(self):
+        self.voltage = None
+        self.heading = None
+        self.nav_fix = None
+
+    def battery_callback(self, battery: BatteryState):
+        self.voltage = battery.voltage
+        # rospy.loginfo(f"Battery voltage: {self.voltage}")
+
+    def heading_callback(self, heading: Float64):
+        self.heading = heading.data
+        # rospy.loginfo(f"Heading: {self.heading}")
+
+    def gps_coordinates_callback(self, nav_fix: NavSatFix):
+        self.nav_fix = nav_fix
+        rospy.loginfo(f"LAT/LONG: {nav_fix.latitude}/{nav_fix.longitude}")
+
+
+if __name__ == "__main__":
+    rospy.init_node("monitor")
+    monitor = Monitor()
+    try:
+        rospy.Subscriber("/mavros/battery", BatteryState, monitor.battery_callback)
+        rospy.Subscriber(
+            "/mavros/global_position/compass_hdg", Float64, monitor.heading_callback
+        )
+        rospy.Subscriber(
+            "/mavros/global_position/global",
+            NavSatFix,
+            monitor.gps_coordinates_callback,
+        )
+        rospy.spin()
+    except Exception as e:
+        rospy.logerr(e)
+    print("\nDone!")

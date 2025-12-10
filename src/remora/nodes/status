@@ -1,0 +1,97 @@
+#!/usr/bin/env python
+
+"""
+The 'status' node keeps track of the remora's status, things like "trash is
+full" or "severe weather in area", etc. It is both a service and publisher, and
+will broadcast the current status when it is set by another node. The current
+status can also be requested directly.
+
+Statuses are stored in a MongoDB database. StatusDocument inherits from
+mongoengine's Document class, which means that to create a new document in the
+database all you have to do is to create an instance of StatusDocument and call
+.save()
+"""
+
+
+import rospy
+
+from remora.db import DB_NAME, db
+from remora.msg import StatusMessage
+from remora.srv import GetStatus, GetStatusResponse, SetStatus, SetStatusResponse
+from remora.status import Level, Status
+
+
+class StatusNode:
+    """
+    Manage setting the current system status and tracking list of past system
+    statuses. It can take requests to set and get the status, and will also
+    publish the status to a topic when it receives a set request.
+    """
+
+    def __init__(self):
+
+        self.publisher = rospy.Publisher("/remora/status", StatusMessage, queue_size=1)
+
+        self.set_status_service = rospy.Service(
+            "/remora/set_status", SetStatus, self.set_status_callback
+        )
+
+        self.get_status_service = rospy.Service(
+            "/remora/get_status", GetStatus, self.get_status_callback
+        )
+
+        rospy.loginfo(f"Starting status service, connecting to {DB_NAME}")
+
+        db.connect()
+        Status.create_table()
+
+        # first() gets the most recent entry
+        try:
+            self.current_status = Status.select().order_by(Status.id.desc()).get()
+        except Exception as e:
+            rospy.logerr(e)
+            self.current_status = None
+
+    def set_status_callback(self, request):
+        """
+        Update the current system status, and save it to MongoDB. It also
+        publishes the status to /remora/status.
+        """
+
+        # Update the status and log action
+        self.current_status = Status(value=request.status, level=request.level)
+        self.current_status.save()
+        rospy.loginfo(str(self.current_status))
+
+        # This is for publishing to the topic
+        status_msg = StatusMessage()
+        status_msg.status = self.current_status.value
+        status_msg.level = self.current_status.level
+        self.publisher.publish(status_msg)
+
+        # Now return response from service, has nothing to do with publishing
+        return SetStatusResponse(self.current_status.value)
+
+    def get_status_callback(self, request):
+        """ 
+        Get the current system status
+        """
+        rospy.loginfo(f"Status was requested")
+        if self.current_status == None:
+            return GetStatusResponse(status="", level=Level.NOMINAL)
+        return GetStatusResponse(
+            status=self.current_status.value, level=self.current_status.level
+        )
+
+
+def main(args=None):
+    rospy.init_node("status")
+    try:
+        StatusNode()
+        rospy.spin()
+    except Exception as e:
+        rospy.logerr(e)
+
+
+if __name__ == "__main__":
+    main()

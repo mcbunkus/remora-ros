@@ -1,0 +1,4 @@
+<launch>
+    <node pkg="remora" name="trash_door" type="trash_door"></node>
+    <node pkg="remora" name="beeper" type="beeper"></node>
+</launch>

@@ -1,0 +1,4 @@
+string status
+uint8  level
+---
+string response

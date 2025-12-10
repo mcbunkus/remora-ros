@@ -1,0 +1,3 @@
+<launch>
+    <node name="status" pkg="remora" type="status" respawn="true"/>
+</launch>

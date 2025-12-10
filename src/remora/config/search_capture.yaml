@@ -1,0 +1,18 @@
+# corresponding MAVROS modes
+waypoint_mode:  AUTO
+capture_mode:   GUIDED
+
+# forward speed when capturing objects
+capture_speed:    0.5
+
+# seconds to wait before switching back to waypoints if darknet stops publishing
+darknet_timeout:  5
+
+# capture pid controller parameters
+pid:
+  setpoint:     0
+  kp:           0.5
+  ki:           0.125
+  kd:           0.05
+  min_output:  -0.25
+  max_output:   0.25

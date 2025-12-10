@@ -1,0 +1,17 @@
+<launch>
+  <!-- Start Ardupilot SITL sim -->
+  <node name="ardupilot_sitl" pkg="remora_sim" type="ardupilot_sitl.sh" />
+
+  <!-- We resume the logic in empty_world.launch, changing only the name of the world to be launched -->
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name" value="$(find remora_sim)/worlds/boat.world" />
+    <!-- more default parameters can be changed here -->
+  </include>
+
+  <!-- Spin up the connection to SITL -->
+  <include file="$(find remora_sim)/launch/apm2_sim.launch" />
+
+  <!-- Then start darkent -->
+  <include file="$(find remora)/launch/darknet_ros.launch" />
+
+</launch>

@@ -1,0 +1,7 @@
+<launch>
+    <node pkg="tf2_ros" type="static_transform_publisher" name="ultrasonic1_broadcaster" args="1 0 0 0 0 0 1 drone ultrasonic1"/>
+    <node pkg="tf2_ros" type="static_transform_publisher" name="ultrasonic2_broadcaster" args="1 0 0 0 0 0 1 drone ultrasonic2"/>
+    <node pkg="tf2_ros" type="static_transform_publisher" name="ultrasonic3_broadcaster" args="1 0 0 0 0 0 1 drone ultrasonic3"/>
+    <node pkg="tf2_ros" type="static_transform_publisher" name="ultrasonic4_broadcaster" args="1 0 0 0 0 0 1 drone ultrasonic4"/>
+    <node pkg="tf2_ros" type="static_transform_publisher" name="lidar_broadcaster" args="1 0 0 0 0 0 1 drone lidar"/>
+</launch>

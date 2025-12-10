@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>remora_navigation</name>
+  <version>0.0.0</version>
+  <description>The remora_navigation package</description>
+  <maintainer email="austenlebeau@gmail.com">Austen LeBeau</maintainer>
+  <license>BSD</license>
+  <buildtool_depend>catkin</buildtool_depend>
+  <export>
+  </export>
+</package>

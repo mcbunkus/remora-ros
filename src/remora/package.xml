@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>remora</name>
+  <version>0.1.0</version>
+  <description>The remora package</description>
+  <maintainer email="austenlebeau@gmail.com">Austen LeBeau</maintainer>
+  <author email="austenlebeau@gmail.com">Austen LeBeau</author>
+  <license>BSD</license>
+
+  <!-- <url type="website">http://wiki.ros.org/remora_system</url> -->
+
+
+  <buildtool_depend>catkin</buildtool_depend>
+
+  <build_depend>mavros_msgs</build_depend>
+  <build_depend>remora_msgs</build_depend>
+  <build_depend>darknet_ros_msgs</build_depend>
+  <build_depend>rospy</build_depend>
+  <build_depend>roscpp</build_depend>
+  <build_depend>std_msgs</build_depend>
+  <build_depend>message_generation</build_depend>
+  <build_depend>rostest</build_depend>
+  <build_depend>roslaunch</build_depend>
+
+  <build_export_depend>mavros_msgs</build_export_depend>
+  <build_export_depend>remora_msgs</build_export_depend>
+  <build_depend>darknet_ros_msgs</build_depend>
+  <build_export_depend>rospy</build_export_depend>
+  <build_export_depend>roscpp</build_export_depend>
+  <build_export_depend>std_msgs</build_export_depend>
+  <build_export_depend>message_generation</build_export_depend>
+
+  <exec_depend>mavros_msgs</exec_depend>
+  <exec_depend>remora_msgs</exec_depend>
+  <exec_depend>darknet_ros_msgs</exec_depend>
+  <exec_depend>rospy</exec_depend>
+  <exec_depend>roscpp</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>message_runtime</exec_depend>
+
+
+  <!-- The export tag contains other, unspecified, tags -->
+  <export>
+    <!-- Other tools can request additional information be placed here -->
+
+  </export>
+</package>

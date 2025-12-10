@@ -1,0 +1,8 @@
+#!/usr/bin/env python
+
+"""
+Manage the cleaning area coordinates.
+"""
+
+
+from remora.coords import CleaningAreaCoordinates

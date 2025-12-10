@@ -1,0 +1,102 @@
+#!/usr/bin/env python
+
+"""
+Command the remora to move manually by setting the velocity setpoints on the
+Pixhawk. As far as I know so far this is the only way to manually control the
+drone's rotation and forward/backward motion from ROS. Otherwise waypoints must
+be set and the Pixhawk will just go to the next one. 
+"""
+
+import argparse
+
+import rospy
+from geometry_msgs.msg import Twist, Vector3
+from mavros_msgs.msg import ManualControl
+from sensor_msgs.msg import BatteryState, NavSatFix
+from std_msgs.msg import Float64
+
+from remora.msg import MoveToObject
+from remora.pid import MiMoController
+
+
+class Move:
+    """
+    Allows the Remora to take manual control over the Pixhawk and maneuver
+    itself around. Otherwise it lets the Pixhawk do all the work. It can only
+    move if the pixhawk is set to guided
+
+    * Note: It looks like forward and backward are on the Y axis. X axis will
+    * only go forward even if you give it a negative value. Use the angular Z
+    * axis to turn left and right.
+    """
+
+    def __init__(self, max_speed=1, max_turn_rate=0.1):
+        # Limit the velocity setpoints so the drone doesn't go too fast
+        self.max_speed = max_speed
+        self.max_turn_rate = max_turn_rate
+        self.can_move = False
+
+        self.to_object = rospy.Subscriber(
+            "/remora/object/move_to", MoveToObject, self.move_to_object
+        )
+
+        # Need to publish to this topic to set the setpoints
+        self.publisher = rospy.Publisher(
+            "/mavros/setpoint_velocity/cmd_vel_unstamped", Twist, queue_size=1
+        )
+
+        # Control the rotational and linear speed with a multi-input
+        # multi-output PID controller. This controller outputs:
+        #
+        #   | linear speed |
+        #   | turn speed   |
+        #
+        self.controller = MiMoController(
+            kp=(0.1, 0.1),
+            ki=(0.05, 0.05),
+            kd=(0.025, 0.025),
+            setpoint=(1, 0),
+            limits=((-1, -0.5), (1, 0.5)),
+        )
+
+    def move_to_object(self, obj):
+        output = self.controller((obj.distance, obj.angle))
+        print(output)
+        self.publisher.publish(
+            linear=Vector3(0, -output[0], 0), angular=Vector3(0, 0, output[1])
+        )
+
+
+if __name__ == "__main__":
+    rospy.init_node("move")
+    parser = argparse.ArgumentParser(
+        description="Set the speed and direction of the Remora"
+    )
+    parser.add_argument(
+        "--move",
+        type=float,
+        nargs=1,
+        help="Move forward/backward (forward: +, backward: -)",
+        default=1,
+    )
+    parser.add_argument(
+        "--turn",
+        type=float,
+        nargs=1,
+        help="Turn left/right (left: +, right: +)",
+        default=0.1,
+    )
+
+    args = parser.parse_args()
+
+    move_speed = args.move
+    turn = args.turn
+
+    try:
+        move = Move()
+        rate = rospy.Rate(10)
+        while not rospy.is_shutdown():
+            rate.sleep()
+    except Exception as e:
+        rospy.logerr(e)
+    rospy.loginfo("Exiting")

@@ -1,0 +1,8 @@
+# Catkin build stuff
+build/
+devel/
+logs/
+.catkin_tools/
+.catkin_workspace
+.vscode/
+__pycache__/

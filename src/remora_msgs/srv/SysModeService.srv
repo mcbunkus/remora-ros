@@ -1,0 +1,3 @@
+SysMode[] flags # modes we want to enable/disable
+---
+uint64    mode  # the current mode of operation

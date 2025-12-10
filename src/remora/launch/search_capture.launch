@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<launch>
+	<arg name="controller_parms" default="$(find remora)/config/search_capture.yaml" />
+	<rosparam command="load" ns="remora/controllers" file="$(arg controller_parms)" />
+	<node pkg="remora" name="search_capture" output="screen" type="search_capture" />
+</launch>
